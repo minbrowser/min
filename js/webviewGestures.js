@@ -40,6 +40,9 @@ var webviewGestures = {
   },
   resetWebviewZoom: function (tabId) {
     webviews.callAsync(tabId, 'zoomFactor', 1.0)
+    // This resets the current visual zoom level, since Electron doesn't provide a way to do this directly
+    webviews.callAsync(tabId, 'setVisualZoomLevelLimits', [1.0, 1.0])
+    webviews.callAsync(tabId, 'setVisualZoomLevelLimits', [1.0, webviewMaxZoom])
   }
 }
 
