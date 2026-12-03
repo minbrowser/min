@@ -2,6 +2,7 @@
 
 var path = require('path')
 var chokidar = require('chokidar')
+var writeFileAtomic = require('write-file-atomic')
 
 var webviews = require('webviews.js')
 var settings = require('util/settings/settings.js')
@@ -9,8 +10,11 @@ var bangsPlugin = require('searchbar/bangsPlugin.js')
 var tabEditor = require('navbar/tabEditor.js')
 var searchbarPlugins = require('searchbar/searchbarPlugins.js')
 var urlParser = require('util/urlParser.js')
+var downloadManager = require('downloadManager.js')
 
 var statistics = require('js/statistics.js')
+
+const maxUserscriptSize = 5 * 1024 * 1024
 
 function parseTampermonkeyFeatures (content) {
   var parsedFeatures = {}
@@ -53,6 +57,31 @@ function parseTampermonkeyFeatures (content) {
   }
 }
 
+function getInstallFilename (sourceUrl, suggestedFilename) {
+  var filename = suggestedFilename
+  if (!filename && sourceUrl) {
+    try {
+      filename = new URL(sourceUrl).pathname.split('/').pop()
+    } catch (e) {}
+  }
+
+  filename = path.basename(filename || 'userscript.user.js')
+    .replace(/[<>:"/\\|?*]/g, '_')
+    .split('')
+    .filter(character => character.charCodeAt(0) >= 32)
+    .join('')
+    .replace(/[. ]+$/g, '')
+    .replace(/^\.+/g, '')
+
+  if (!filename) {
+    filename = 'userscript.user.js'
+  } else if (!/\.js$/i.test(filename)) {
+    filename += '.js'
+  }
+
+  return filename
+}
+
 // checks if a URL matches a wildcard pattern
 function urlMatchesPattern (url, pattern) {
   var idx = -1
@@ -82,6 +111,96 @@ const userscripts = {
           }
         })
       }
+    })
+  },
+  installScript: function (content, sourceUrl, suggestedFilename, downloadPath, showInvalidMessage) {
+    if (typeof content !== 'string' || content.length > maxUserscriptSize) {
+      if (showInvalidMessage) {
+        alert(l('userscriptInstallInvalid'))
+      }
+      return
+    }
+
+    var lines = content.split(/\r?\n/)
+    var hasHeader = lines.some(line => line.trim() === '// ==UserScript==')
+    var hasHeaderEnd = lines.some(line => line.trim() === '// ==/UserScript==')
+    var features = hasHeader && hasHeaderEnd ? parseTampermonkeyFeatures(content) : null
+    if (!features) {
+      if (showInvalidMessage) {
+        alert(l('userscriptInstallInvalid'))
+      }
+      return
+    }
+
+    var name = (features['name:local'] || features.name || [getInstallFilename(sourceUrl, suggestedFilename)])[0]
+    var filename = getInstallFilename(sourceUrl, suggestedFilename)
+    var destination = path.join(userscripts.scriptDir, filename)
+    var matches = features.match || features.include || []
+    var matchDescription = matches.length > 0 ? matches.join(', ') : l('userscriptInstallAllSites')
+
+    fs.access(destination, fs.constants.F_OK, function (accessError) {
+      var confirmation = l('userscriptInstallConfirmation')
+        .replace('%s', name)
+        .replace('%s', sourceUrl || l('userscriptInstallUnknownSource'))
+        .replace('%s', matchDescription)
+
+      if (!accessError) {
+        confirmation += '\n\n' + l('userscriptInstallReplace')
+      }
+
+      if (!confirm(confirmation)) {
+        return
+      }
+
+      fs.mkdir(userscripts.scriptDir, { recursive: true }, function (mkdirError) {
+        if (mkdirError) {
+          console.warn('failed to create userscripts directory', mkdirError)
+          alert(l('userscriptInstallFailed'))
+          return
+        }
+
+        writeFileAtomic(destination, content, { encoding: 'utf-8' }, function (writeError) {
+          if (writeError) {
+            console.warn('failed to install userscript', writeError)
+            alert(l('userscriptInstallFailed'))
+            return
+          }
+
+          if (settings.get('userscriptsEnabled') === true) {
+            userscripts.loadScripts()
+          }
+
+          alert(settings.get('userscriptsEnabled') === true
+            ? l('userscriptInstallSuccess').replace('%s', name)
+            : l('userscriptInstallSuccessDisabled').replace('%s', name))
+
+          if (downloadPath && path.resolve(downloadPath) !== path.resolve(destination)) {
+            fs.unlink(downloadPath, function (unlinkError) {
+              if (unlinkError) {
+                console.warn('failed to remove installed userscript download', unlinkError)
+              }
+            })
+            downloadManager.removeItem(downloadPath)
+          }
+        })
+      })
+    })
+  },
+  installDownloadedScript: function (data) {
+    if (!data || !data.path) {
+      return
+    }
+
+    fs.stat(data.path, function (statError, fileStats) {
+      if (statError || fileStats.size > maxUserscriptSize) {
+        return
+      }
+
+      fs.readFile(data.path, 'utf-8', function (readError, content) {
+        if (!readError) {
+          userscripts.installScript(content, data.url, data.name, data.path, false)
+        }
+      })
     })
   },
   loadScripts: function () {
@@ -198,6 +317,10 @@ const userscripts = {
     })
   },
   initialize: function () {
+    ipc.on('userscript-download-complete', function (e, data) {
+      userscripts.installDownloadedScript(data)
+    })
+
     statistics.registerGetter('userscriptCount', function () {
       return userscripts.scripts.length
     })

@@ -63,6 +63,16 @@
     "importBookmarks": "Import bookmarks from HTML file",
     "exportBookmarks": "Export bookmarks",
     "runUserscript": "Run userscript",
+    "installUserscript": "Install userscript",
+    "userscriptInstallConfirmation": "Install userscript \"%s\" from %s?\n\nIt can read and modify pages it matches.\nRuns on: %s",
+    "userscriptInstallReplace": "A userscript with this filename already exists and will be replaced.",
+    "userscriptInstallAllSites": "All websites",
+    "userscriptInstallUnknownSource": "this page",
+    "userscriptInstallInvalid": "This page does not contain a valid userscript, or the script is too large to install.",
+    "userscriptInstallReadFailed": "Could not read the userscript from this page.",
+    "userscriptInstallFailed": "Could not save the userscript.",
+    "userscriptInstallSuccess": "Installed userscript: %s",
+    "userscriptInstallSuccessDisabled": "Installed userscript: %s. Enable user scripts in Settings to run it.",
     /* navbar */
     "openMenu": "Open menu", //application menu button on windows
     "enterReaderView": "Enter Reader View",

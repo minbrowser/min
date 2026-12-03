@@ -1,5 +1,5 @@
 const fs = require('fs')
-const archiver = require('archiver')
+const { ZipArchive } = require('archiver')
 const builder = require('electron-builder')
 const Arch = builder.Arch
 
@@ -24,7 +24,7 @@ async function afterPackageBuilt (packagePath) {
 
   /* create zip files */
   var output = fs.createWriteStream('dist/app/' + 'Min-v' + version + '-windows' + archSuffix + '.zip')
-  var archive = archiver('zip', {
+  var archive = new ZipArchive({
     zlib: { level: 9 }
   })
   archive.directory(packagePath, 'Min-v' + version)

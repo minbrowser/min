@@ -45,7 +45,7 @@ You can find prebuilt binaries for Min [here](https://github.com/minbrowser/min/
 ## Getting Started
 
 * The [wiki](https://github.com/minbrowser/min/wiki) provides an overview of the the features available in Min, a list of available keyboard shortcuts, and answers to some [frequently asked questions](https://github.com/minbrowser/min/wiki/FAQ).
-* Min supports installing userscripts to extend its functionality. See the [userscript documentation](https://github.com/minbrowser/min/wiki/userscripts) for instructions on writing userscripts, as well as a collection of scripts written by the community.
+* Min supports installing userscripts from Greasy Fork downloads or raw JavaScript pages, as well as by placing scripts in its userscripts folder. See the [userscript documentation](https://github.com/minbrowser/min/wiki/userscripts) for instructions on writing userscripts and a collection of scripts written by the community.
 * If you have questions about using Min, need help getting started with development, or want to talk about what we're working on, join our [Discord server](https://discord.gg/bRpqjJ4).
 
 ## Developing

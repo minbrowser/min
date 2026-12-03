@@ -108,6 +108,23 @@ const webviewMenu = {
       menuSections.push(linkActions)
     }
 
+    if (/^https?:\/\//i.test(currentTab.url) && (currentTab.isFileView || /\.js(?:[?#]|$)/i.test(currentTab.url))) {
+      menuSections.push([
+        {
+          label: l('installUserscript'),
+          click: function () {
+            webviews.callAsync(tabs.getSelected(), 'executeJavaScript', ['document.body ? document.body.innerText : ""'], function (err, content) {
+              if (err) {
+                alert(l('userscriptInstallReadFailed'))
+                return
+              }
+              userscripts.installScript(content, currentTab.url, null, null, true)
+            })
+          }
+        }
+      ])
+    }
+
     /* images */
 
     var mediaURL = data.srcURL
