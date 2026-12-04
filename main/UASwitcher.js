@@ -56,9 +56,15 @@ function enableGoogleUASwitcher (ses) {
       }
     }
 
+    const userAgentHeader = Object.keys(details.requestHeaders).find(header => header.toLowerCase() === 'user-agent')
+    const requestUserAgent = userAgentHeader ? details.requestHeaders[userAgentHeader] : app.userAgentFallback
+    const isMobileUserAgent = /\b(?:Android|iPhone|iPad|Mobile)\b/i.test(requestUserAgent)
     const chromiumVersion = process.versions.chrome.split('.')[0]
     details.requestHeaders['SEC-CH-UA'] = `"Chromium";v="${chromiumVersion}", " Not A;Brand";v="99"`
-    details.requestHeaders['SEC-CH-UA-MOBILE'] = '?0'
+    details.requestHeaders['SEC-CH-UA-MOBILE'] = isMobileUserAgent ? '?1' : '?0'
+    if (isMobileUserAgent) {
+      details.requestHeaders['SEC-CH-UA-PLATFORM'] = '"Android"'
+    }
 
     callback({ cancel: false, requestHeaders: details.requestHeaders })
   })

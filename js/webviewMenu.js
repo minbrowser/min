@@ -21,7 +21,7 @@ const webviewMenu = {
     const openInBackground = !settings.get('openTabsInForeground')
 
     if (/^https?:\/\//i.test(currentTab.url)) {
-      menuSections.push([
+      const siteActions = [
         {
           label: l('addToCleanExceptions'),
           click: function () {
@@ -39,7 +39,14 @@ const webviewMenu = {
             })
           }
         }
-      ])
+      ]
+      siteActions.push({
+        label: l('openInSidePanel'),
+        click: function () {
+          webviews.openSidePanel(currentTab.id)
+        }
+      })
+      menuSections.push(siteActions)
     }
 
     /* Picture in Picture */

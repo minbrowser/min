@@ -103,6 +103,15 @@ const webviews = {
   selectedId: null,
   paneIds: [],
   activePane: 0,
+  sidePanel: {
+    id: 'side-panel-' + window.windowId,
+    open: false,
+    mobile: false,
+    private: false,
+    collapsed: false,
+    position: 'right',
+    width: null
+  },
   placeholderRequests: [],
   asyncCallbacks: {},
   internalPages: {
@@ -180,6 +189,18 @@ const webviews = {
   },
   getViewBoundsForId: function (id) {
     const bounds = webviews.getFullViewBounds()
+    if (id === webviews.sidePanel.id) {
+      return webviews.getSidePanelBounds()
+    }
+
+    if (webviews.sidePanel.open && !webviews.viewFullscreenMap[webviews.selectedId]) {
+      const reservedWidth = webviews.getSidePanelVisibleWidth() + 6
+      bounds.width = Math.max(0, bounds.width - reservedWidth)
+      if (webviews.sidePanel.position === 'left') {
+        bounds.x += reservedWidth
+      }
+    }
+
     if (webviews.paneIds.length !== 2 || webviews.viewFullscreenMap[webviews.selectedId]) {
       return bounds
     }
@@ -194,8 +215,37 @@ const webviews = {
       height: bounds.height
     }
   },
+  getSidePanelWidth: function () {
+    const limits = webviews.getSidePanelWidthLimits()
+    const width = Number.isFinite(webviews.sidePanel.width) ? webviews.sidePanel.width : limits.defaultWidth
+    return Math.min(limits.maxWidth, Math.max(limits.minWidth, width))
+  },
+  getSidePanelWidthLimits: function () {
+    const availableWidth = webviews.getFullViewBounds().width
+    const minWidth = Math.min(220, Math.max(64, Math.round(availableWidth * 0.25)))
+    const maxWidth = Math.max(minWidth, Math.min(Math.round(availableWidth * 0.65), availableWidth - 240))
+    const defaultWidth = Math.min(maxWidth, Math.max(minWidth, Math.round(availableWidth * 0.36)))
+    return { minWidth, maxWidth, defaultWidth }
+  },
+  getSidePanelVisibleWidth: function () {
+    return webviews.sidePanel.collapsed ? 56 : webviews.getSidePanelWidth()
+  },
+  getSidePanelBounds: function () {
+    const bounds = webviews.getFullViewBounds()
+    const panelWidth = webviews.getSidePanelWidth()
+    return {
+      x: webviews.sidePanel.position === 'left' ? bounds.x : bounds.x + bounds.width - panelWidth,
+      y: bounds.y + 36,
+      width: panelWidth,
+      height: Math.max(0, bounds.height - 36)
+    }
+  },
   getVisibleViewBounds: function () {
-    const visibleIds = webviews.viewFullscreenMap[webviews.selectedId] ? [webviews.selectedId] : webviews.paneIds
+    const isFullscreen = webviews.viewFullscreenMap[webviews.selectedId]
+    const visibleIds = isFullscreen ? [webviews.selectedId] : webviews.paneIds.slice()
+    if (webviews.sidePanel.open && !webviews.sidePanel.collapsed && !isFullscreen) {
+      visibleIds.push(webviews.sidePanel.id)
+    }
     return visibleIds.map(id => ({ id, bounds: webviews.getViewBoundsForId(id) }))
   },
   add: function (tabId, existingViewId) {
@@ -305,6 +355,144 @@ const webviews = {
     webviews.activePane = 0
     webviews.resize()
   },
+  openSidePanel: function (tabId) {
+    const tab = tabs.get(tabId)
+    if (!tab || !/^https?:\/\//i.test(tab.url || '')) {
+      return false
+    }
+
+    if (webviews.paneIds.length === 2) {
+      webviews.closeSplitView()
+    }
+
+    if (webviews.sidePanel.open && webviews.sidePanel.private === tab.private) {
+      webviews.sidePanel.collapsed = false
+      webviews.update(webviews.sidePanel.id, urlParser.parse(tab.url))
+      webviews.resize()
+      return true
+    }
+
+    if (webviews.sidePanel.open) {
+      webviews.closeSidePanel()
+    }
+
+    webviews.sidePanel.open = true
+    webviews.sidePanel.mobile = false
+    webviews.sidePanel.private = tab.private === true
+    webviews.sidePanel.collapsed = false
+    const toolbar = document.getElementById('side-panel-toolbar')
+    toolbar.hidden = false
+    webviews.updateSidePanelToolbar()
+
+    ipc.send('createView', {
+      id: webviews.sidePanel.id,
+      webPreferences: {
+        partition: webviews.sidePanel.private ? tabId.toString() : 'persist:webcontent'
+      },
+      boundsString: JSON.stringify(webviews.getViewBoundsForId(webviews.sidePanel.id)),
+      events: []
+    })
+    ipc.send('setViews', {
+      views: webviews.getVisibleViewBounds(),
+      focusedId: webviews.selectedId,
+      focus: false
+    })
+    ipc.send('loadURLInView', {
+      id: webviews.sidePanel.id,
+      url: urlParser.parse(tab.url)
+    })
+    return true
+  },
+  closeSidePanel: function () {
+    if (!webviews.sidePanel.open) {
+      return
+    }
+
+    webviews.sidePanel.open = false
+    document.getElementById('side-panel-toolbar').hidden = true
+    ipc.send('destroyView', webviews.sidePanel.id)
+    webviews.resize()
+  },
+  toggleSidePanelUserAgent: function () {
+    if (!webviews.sidePanel.open) {
+      return
+    }
+
+    webviews.sidePanel.mobile = !webviews.sidePanel.mobile
+    webviews.updateSidePanelToolbar()
+    ipc.send('setSidePanelUserAgent', {
+      id: webviews.sidePanel.id,
+      mobile: webviews.sidePanel.mobile
+    })
+  },
+  toggleSidePanelPosition: function () {
+    if (!webviews.sidePanel.open) {
+      return
+    }
+
+    webviews.sidePanel.position = webviews.sidePanel.position === 'right' ? 'left' : 'right'
+    webviews.updateSidePanelToolbar()
+    webviews.resize()
+  },
+  toggleSidePanelCollapsed: function () {
+    if (!webviews.sidePanel.open) {
+      return
+    }
+
+    webviews.sidePanel.collapsed = !webviews.sidePanel.collapsed
+    webviews.updateSidePanelToolbar()
+    webviews.resize()
+  },
+  updateSidePanelToolbar: function () {
+    const toolbar = document.getElementById('side-panel-toolbar')
+    const toggleButton = document.getElementById('side-panel-user-agent-toggle')
+    const positionButton = document.getElementById('side-panel-position-toggle')
+    const collapseButton = document.getElementById('side-panel-collapse')
+    const closeButton = document.getElementById('side-panel-close')
+    const bounds = webviews.getFullViewBounds()
+    const isFullscreen = webviews.viewFullscreenMap[webviews.selectedId]
+    const panelWidth = webviews.getSidePanelVisibleWidth()
+    const panelX = webviews.sidePanel.position === 'left'
+      ? bounds.x
+      : bounds.x + bounds.width - panelWidth
+
+    toolbar.hidden = !webviews.sidePanel.open || isFullscreen
+    toolbar.classList.toggle('collapsed', webviews.sidePanel.collapsed)
+    const resizer = document.getElementById('side-panel-resizer')
+    resizer.hidden = toolbar.hidden || webviews.sidePanel.collapsed
+    if (toolbar.hidden) {
+      return
+    }
+
+    toolbar.style.top = bounds.y + 'px'
+    toolbar.style.left = panelX + 'px'
+    toolbar.style.right = 'auto'
+    toolbar.style.width = panelWidth + 'px'
+    resizer.style.top = bounds.y + 'px'
+    resizer.style.height = bounds.height + 'px'
+    resizer.style.left = (webviews.sidePanel.position === 'left' ? panelX + panelWidth : panelX - 6) + 'px'
+    const widthLimits = webviews.getSidePanelWidthLimits()
+    resizer.setAttribute('aria-label', l('sidePanelResize'))
+    resizer.setAttribute('aria-valuemin', widthLimits.minWidth)
+    resizer.setAttribute('aria-valuemax', widthLimits.maxWidth)
+    resizer.setAttribute('aria-valuenow', webviews.getSidePanelWidth())
+    toggleButton.textContent = l(webviews.sidePanel.mobile ? 'sidePanelMobile' : 'sidePanelDesktop')
+    toggleButton.title = l(webviews.sidePanel.mobile ? 'sidePanelSwitchToDesktop' : 'sidePanelSwitchToMobile')
+    toggleButton.setAttribute('aria-label', toggleButton.title)
+    toggleButton.setAttribute('aria-pressed', webviews.sidePanel.mobile)
+    positionButton.classList.remove('carbon:align-horizontal-left', 'carbon:align-horizontal-right')
+    positionButton.classList.add(webviews.sidePanel.position === 'right' ? 'carbon:align-horizontal-left' : 'carbon:align-horizontal-right')
+    positionButton.title = l(webviews.sidePanel.position === 'right' ? 'sidePanelMoveToLeft' : 'sidePanelMoveToRight')
+    positionButton.setAttribute('aria-label', positionButton.title)
+    collapseButton.classList.remove('carbon:chevron-left', 'carbon:chevron-right')
+    collapseButton.classList.add(webviews.sidePanel.collapsed
+      ? (webviews.sidePanel.position === 'left' ? 'carbon:chevron-right' : 'carbon:chevron-left')
+      : (webviews.sidePanel.position === 'left' ? 'carbon:chevron-left' : 'carbon:chevron-right'))
+    collapseButton.title = l(webviews.sidePanel.collapsed ? 'sidePanelExpand' : 'sidePanelCollapse')
+    collapseButton.setAttribute('aria-label', collapseButton.title)
+    closeButton.title = l('sidePanelClose')
+    closeButton.setAttribute('aria-label', closeButton.title)
+  },
   resetPaneLayout: function () {
     webviews.paneIds = []
     webviews.activePane = 0
@@ -394,6 +582,7 @@ const webviews = {
     if (!webviews.selectedId || webviews.placeholderRequests.length > 0) {
       return
     }
+    webviews.updateSidePanelToolbar()
     ipc.send('setViews', {
       views: webviews.getVisibleViewBounds(),
       focusedId: webviews.selectedId,
@@ -445,6 +634,75 @@ const webviews = {
     return ipc.invoke('getNavigationHistory', id)
   }
 }
+
+document.getElementById('side-panel-user-agent-toggle').addEventListener('click', function () {
+  webviews.toggleSidePanelUserAgent()
+})
+
+document.getElementById('side-panel-position-toggle').addEventListener('click', function () {
+  webviews.toggleSidePanelPosition()
+})
+
+document.getElementById('side-panel-collapse').addEventListener('click', function () {
+  webviews.toggleSidePanelCollapsed()
+})
+
+document.getElementById('side-panel-close').addEventListener('click', function () {
+  webviews.closeSidePanel()
+})
+
+const sidePanelResizer = document.getElementById('side-panel-resizer')
+let sidePanelResizePointerId = null
+let sidePanelResizeStartX = 0
+let sidePanelResizeStartWidth = 0
+
+sidePanelResizer.addEventListener('pointerdown', function (event) {
+  if (event.button !== 0 || !webviews.sidePanel.open || webviews.sidePanel.collapsed) {
+    return
+  }
+
+  event.preventDefault()
+  sidePanelResizePointerId = event.pointerId
+  sidePanelResizeStartX = event.clientX
+  sidePanelResizeStartWidth = webviews.getSidePanelWidth()
+  sidePanelResizer.setPointerCapture(event.pointerId)
+  sidePanelResizer.classList.add('resizing')
+  document.body.style.cursor = 'col-resize'
+})
+
+sidePanelResizer.addEventListener('pointermove', function (event) {
+  if (event.pointerId !== sidePanelResizePointerId) {
+    return
+  }
+
+  const direction = webviews.sidePanel.position === 'right' ? -1 : 1
+  webviews.sidePanel.width = sidePanelResizeStartWidth + (event.clientX - sidePanelResizeStartX) * direction
+  webviews.resize()
+})
+
+function finishSidePanelResize (event) {
+  if (event.pointerId !== sidePanelResizePointerId) {
+    return
+  }
+
+  sidePanelResizePointerId = null
+  sidePanelResizer.classList.remove('resizing')
+  document.body.style.cursor = ''
+}
+
+sidePanelResizer.addEventListener('pointerup', finishSidePanelResize)
+sidePanelResizer.addEventListener('pointercancel', finishSidePanelResize)
+sidePanelResizer.addEventListener('keydown', function (event) {
+  if (!webviews.sidePanel.open || webviews.sidePanel.collapsed || !['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    return
+  }
+
+  event.preventDefault()
+  const keyDirection = event.key === 'ArrowRight' ? 1 : -1
+  const panelDirection = webviews.sidePanel.position === 'right' ? -1 : 1
+  webviews.sidePanel.width = webviews.getSidePanelWidth() + keyDirection * panelDirection * 24
+  webviews.resize()
+})
 
 window.addEventListener('resize', throttle(function () {
   if (webviews.placeholderRequests.length > 0) {

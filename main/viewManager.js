@@ -246,12 +246,17 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
           const windowState = currentWindow && windows.getState(currentWindow)
           const selectedViews = windowState?.selectedViews.slice()
           const viewBounds = windowState && { ...windowState.viewBounds }
+          const userAgent = viewStateMap[id].userAgent
           destroyView(id)
           if (windowState) {
             windowState.selectedViews = selectedViews
             windowState.viewBounds = viewBounds
           }
-          const newView = createView(existingViewId, id, Object.assign({}, webPreferences, { javascript: shouldHaveJS }), boundsString, events)
+          const nextWebPreferences = Object.assign({}, webPreferences, { javascript: shouldHaveJS })
+          if (userAgent) {
+            nextWebPreferences.userAgent = userAgent
+          }
+          const newView = createView(existingViewId, id, nextWebPreferences, boundsString, events)
           loadURLInView(id, event.url, currentWindow)
 
           if (currentWindow) {
@@ -446,6 +451,21 @@ function loadURLInView (id, url, win) {
 ipc.on('loadURLInView', function (e, args) {
   const win = windows.windowFromContents(e.sender)?.win
   loadURLInView(args.id, args.url, win)
+})
+
+ipc.on('setSidePanelUserAgent', function (e, args) {
+  const view = viewMap[args.id]
+  const ownerWindow = windows.windowFromContents(e.sender)?.win
+  if (!view || !ownerWindow || !isViewAttachedToWindow(view, ownerWindow)) {
+    return
+  }
+
+  const chromiumVersion = process.versions.chrome.split('.')[0]
+  const mobileUserAgent = `Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion}.0.0.0 Mobile Safari/537.36`
+  const userAgent = args.mobile ? mobileUserAgent : app.userAgentFallback
+  viewStateMap[args.id].userAgent = userAgent
+  view.webContents.setUserAgent(userAgent)
+  view.webContents.reload()
 })
 
 ipc.on('callViewMethod', function (e, data) {
