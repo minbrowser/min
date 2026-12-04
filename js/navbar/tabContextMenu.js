@@ -9,6 +9,12 @@ const tabContextMenu = {
     const tabMenu = [
       [
         {
+          label: l('openInSplitView'),
+          click: function () {
+            browserUI.openTabInSplitView(tabId)
+          }
+        },
+        {
           label: l('appMenuDuplicateTab'),
           click: function () {
             const sourceTab = tabs.get(tabId)
@@ -40,6 +46,15 @@ const tabContextMenu = {
         }
       ]
     ]
+
+    if (webviews.paneIds.length === 2) {
+      tabMenu[0].push({
+        label: l('closeSplitView'),
+        click: function () {
+          browserUI.closeSplitView()
+        }
+      })
+    }
 
     if (tabs.get(tabId).url && (readerView.isReader(tabId) || !urlParser.isInternalURL(tabs.get(tabId).url))) {
       if (!readerView.isReader(tabId)) {

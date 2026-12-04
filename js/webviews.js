@@ -101,6 +101,8 @@ function setAudioMutedOnCreate (tabId, muted) {
 const webviews = {
   viewFullscreenMap: {}, // tabId, isFullscreen
   selectedId: null,
+  paneIds: [],
+  activePane: 0,
   placeholderRequests: [],
   asyncCallbacks: {},
   internalPages: {
@@ -150,6 +152,9 @@ const webviews = {
     webviews.resize()
   },
   getViewBounds: function () {
+    return webviews.getViewBoundsForId(webviews.selectedId)
+  },
+  getFullViewBounds: function () {
     if (webviews.viewFullscreenMap[webviews.selectedId]) {
       return {
         x: 0,
@@ -165,16 +170,33 @@ const webviews = {
       }
 
       const viewMargins = webviews.viewMargins
-
-      let position = {
+      return {
         x: 0 + Math.round(viewMargins[3]),
         y: 0 + Math.round(viewMargins[0]) + navbarHeight,
         width: window.innerWidth - Math.round(viewMargins[1] + viewMargins[3]),
         height: window.innerHeight - Math.round(viewMargins[0] + viewMargins[2]) - navbarHeight
       }
-
-      return position
     }
+  },
+  getViewBoundsForId: function (id) {
+    const bounds = webviews.getFullViewBounds()
+    if (webviews.paneIds.length !== 2 || webviews.viewFullscreenMap[webviews.selectedId]) {
+      return bounds
+    }
+
+    const dividerWidth = 6
+    const paneWidth = Math.floor((bounds.width - dividerWidth) / 2)
+    const paneIndex = webviews.paneIds.indexOf(id)
+    return {
+      x: bounds.x + (paneIndex === 1 ? paneWidth + dividerWidth : 0),
+      y: bounds.y,
+      width: paneIndex === 1 ? bounds.width - paneWidth - dividerWidth : paneWidth,
+      height: bounds.height
+    }
+  },
+  getVisibleViewBounds: function () {
+    const visibleIds = webviews.viewFullscreenMap[webviews.selectedId] ? [webviews.selectedId] : webviews.paneIds
+    return visibleIds.map(id => ({ id, bounds: webviews.getViewBoundsForId(id) }))
   },
   add: function (tabId, existingViewId) {
     var tabData = tabs.get(tabId)
@@ -220,12 +242,29 @@ const webviews = {
   setSelected: function (id, options) { // options.focus - whether to focus the view. Defaults to true.
     webviews.emitEvent('view-hidden', webviews.selectedId)
 
+    if (webviews.paneIds.length === 2) {
+      const paneIndex = webviews.paneIds.indexOf(id)
+      if (paneIndex === -1) {
+        webviews.paneIds[webviews.activePane] = id
+      } else {
+        webviews.activePane = paneIndex
+      }
+    } else {
+      webviews.paneIds = [id]
+      webviews.activePane = 0
+    }
+
     webviews.selectedId = id
 
     // create the view if it doesn't already exist
     if (!webviews.hasViewForTab(id)) {
       webviews.add(id)
     }
+    webviews.paneIds.forEach(function (paneId) {
+      if (!webviews.hasViewForTab(paneId)) {
+        webviews.add(paneId)
+      }
+    })
 
     if (webviews.placeholderRequests.length > 0) {
       // update the placeholder instead of showing the actual view
@@ -233,18 +272,52 @@ const webviews = {
       return
     }
 
-    ipc.send('setView', {
-      id: id,
-      bounds: webviews.getViewBounds(),
+    ipc.send('setViews', {
+      views: webviews.getVisibleViewBounds(),
+      focusedId: id,
       focus: !options || options.focus !== false
     })
     webviews.emitEvent('view-shown', id)
+  },
+  openSplitView: function (id) {
+    if (!webviews.selectedId || id === webviews.selectedId) {
+      return false
+    }
+
+    if (webviews.paneIds.length !== 2) {
+      webviews.paneIds = [webviews.selectedId, id]
+      webviews.activePane = 1
+    } else {
+      let paneIndex = webviews.paneIds.indexOf(id)
+      if (paneIndex === -1) {
+        paneIndex = 1 - webviews.activePane
+        webviews.paneIds[paneIndex] = id
+      }
+      webviews.activePane = paneIndex
+    }
+    return true
+  },
+  closeSplitView: function () {
+    if (webviews.paneIds.length !== 2) {
+      return
+    }
+    webviews.paneIds = webviews.selectedId ? [webviews.selectedId] : []
+    webviews.activePane = 0
+    webviews.resize()
+  },
+  resetPaneLayout: function () {
+    webviews.paneIds = []
+    webviews.activePane = 0
   },
   update: function (id, url) {
     ipc.send('loadURLInView', { id: id, url: urlParser.parse(url) })
   },
   destroy: function (id) {
     webviews.emitEvent('view-hidden', id)
+
+    if (webviews.paneIds.includes(id) && id !== webviews.selectedId) {
+      webviews.closeSplitView()
+    }
 
     if (webviews.hasViewForTab(id)) {
       tasks.getTaskContainingTab(id).tabs.update(id, {
@@ -294,9 +367,9 @@ const webviews = {
     if (webviews.placeholderRequests.length === 0) {
       // multiple things can request a placeholder at the same time, but we should only show the view again if nothing requires a placeholder anymore
       if (webviews.hasViewForTab(webviews.selectedId)) {
-        ipc.send('setView', {
-          id: webviews.selectedId,
-          bounds: webviews.getViewBounds(),
+        ipc.send('setViews', {
+          views: webviews.getVisibleViewBounds(),
+          focusedId: webviews.selectedId,
           focus: true
         })
         webviews.emitEvent('view-shown', webviews.selectedId)
@@ -318,7 +391,14 @@ const webviews = {
     }
   },
   resize: function () {
-    ipc.send('setBounds', { id: webviews.selectedId, bounds: webviews.getViewBounds() })
+    if (!webviews.selectedId || webviews.placeholderRequests.length > 0) {
+      return
+    }
+    ipc.send('setViews', {
+      views: webviews.getVisibleViewBounds(),
+      focusedId: webviews.selectedId,
+      focus: false
+    })
   },
   goBackIgnoringRedirects: async function (id) {
     const navHistory = await webviews.getNavigationHistory(id)
