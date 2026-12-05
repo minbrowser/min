@@ -35,7 +35,7 @@
     "dexie": "^4.4.7",
     "dragula": "github:minbrowser/dragula",
     "electron-squirrel-startup": "^1.0.1",
-    "expr-eval": "npm:expr-eval-fork@^3.0.3",
+    "expr-eval": "^2.0.2",
     "ipaddr.js": "^2.5.0",
     "node-abi": "^4.43.0",
     "papaparse": "^5.7.1",
@@ -60,12 +60,6 @@
     "prettier": "^3.10.1",
     "snazzy": "^9.0.0",
     "standard": "^17.1.2"
-  },
-  "overrides": {
-    "minimatch@^9.0.3": "11.0.10",
-    "minimatch@^10.2.2": "11.0.10",
-    "minimatch@^10.2.5": "11.0.10",
-    "tar": "8.0.2"
   },
   "license": "Apache-2.0",
   "scripts": {

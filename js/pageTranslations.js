@@ -1,94 +1,98 @@
-const webviews = require('webviews.js')
-const statistics = require('js/statistics.js')
+const webviews = require("webviews.js");
+const statistics = require("js/statistics.js");
 
 const pageTranslations = {
   languages: [
     {
-      code: 'en'
+      code: "en",
     },
     {
-      code: 'bg'
+      code: "bn",
     },
     {
-      code: 'ca'
+      code: "ca",
     },
     {
-      code: 'cs'
+      code: "cs",
     },
     {
-      code: 'da'
+      code: "da",
     },
     {
-      code: 'de'
+      code: "de",
     },
     {
-      code: 'el'
+      code: "el",
     },
     {
-      code: 'es'
+      code: "es",
     },
     {
-      code: 'et'
+      code: "et",
     },
     {
-      code: 'fi'
+      code: "fi",
     },
     {
-      code: 'fr'
+      code: "fr",
     },
     {
-      code: 'hr'
+      code: "hr",
     },
     {
-      code: 'id'
+      code: "id",
     },
     {
-      code: 'it'
+      code: "it",
     },
     {
-      code: 'nl'
+      code: "nl",
     },
     {
-      code: 'pl'
+      code: "pl",
     },
     {
-      code: 'pt'
+      code: "pt",
     },
     {
-      code: 'ro'
+      code: "ro",
     },
     {
-      code: 'sl'
+      code: "sl",
     },
     {
-      code: 'sv'
+      code: "sv",
     },
     {
-      code: 'tr'
-    }
+      code: "tr",
+    },
   ],
   getLanguageList: function () {
-    const formatter = new Intl.DisplayNames([navigator.language], { type: 'language' })
-    const allLangs = pageTranslations.languages.map(lang => ({
+    const formatter = new Intl.DisplayNames([navigator.language], {
+      type: "language",
+    });
+    const allLangs = pageTranslations.languages.map((lang) => ({
       name: formatter.of(lang.code),
-      code: lang.code
-    }))
+      code: lang.code,
+    }));
 
-    const userPrefs = navigator.languages.map(lang => lang.split('-')[0])
-    const topLangs = allLangs.filter(lang => userPrefs.includes(lang.code))
+    const userPrefs = navigator.languages.map((lang) => lang.split("-")[0]);
+    const topLangs = allLangs.filter((lang) => userPrefs.includes(lang.code));
 
     // English is the base/pivot language in Bergamot, so always show that near the top
-    if (!topLangs.some(lang => lang.code === 'en')) {
-      topLangs.push(allLangs.find(lang => lang.code === 'en'))
+    if (!topLangs.some((lang) => lang.code === "en")) {
+      topLangs.push(allLangs.find((lang) => lang.code === "en"));
     }
-    const otherLangs = allLangs.filter(lang => !userPrefs.includes(lang.code) && lang.code !== 'en')
-    return [topLangs, otherLangs]
+    const otherLangs = allLangs.filter(
+      (lang) => !userPrefs.includes(lang.code) && lang.code !== "en",
+    );
+    return [topLangs, otherLangs];
   },
-  translateInto (tabId, language) {
-    statistics.incrementValue('translatePage.' + language)
+  translateInto(tabId, language) {
+    statistics.incrementValue("translatePage." + language);
 
-    webviews.callAsync(tabId, 'send', ['translate-page', language])
-  }
-}
+    webviews.callAsync(tabId, "send", ["translate-page", language]);
+  },
+};
 
-module.exports = pageTranslations
+module.exports = pageTranslations;

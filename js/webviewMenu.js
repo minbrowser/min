@@ -333,28 +333,21 @@ const webviewMenu = {
 
     /* Userscripts */
 
-    var contextMenuScripts = userscripts.getMatchingScripts(tabs.get(tabs.getSelected()).url).filter(function (script) {
-      if (script.options['run-at'] && script.options['run-at'].includes('context-menu')) {
-        return true
-      }
-    })
-
+    var contextMenuScripts = userscripts.getMatchingScripts(currentTab.url)
     if (contextMenuScripts.length > 0) {
-      var scriptActions = [
-        {
-          label: l('runUserscript'),
-          enabled: false
-        }
-      ]
-      contextMenuScripts.forEach(function (script) {
-        scriptActions.push({
+      menuSections.push(contextMenuScripts.map(function (script) {
+        return {
           label: script.name,
-          click: function () {
-            userscripts.runScript(tabs.getSelected(), script)
-          }
-        })
-      })
-      menuSections.push(scriptActions)
+          submenu: [
+            {
+              label: l('deleteUserscript'),
+              click: function () {
+                userscripts.deleteScript(script)
+              }
+            }
+          ]
+        }
+      }))
     }
 
     var translateMenu = {

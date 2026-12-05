@@ -3,6 +3,31 @@
   position: relative;
 }
 
+#userscript-error-tooltip {
+  position: fixed;
+  z-index: 10000;
+  bottom: 16px;
+  left: 50%;
+  max-width: calc(100vw - 32px);
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(32, 32, 32, 0.95);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+
+#userscript-error-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
 .arrow-indicator {
   width: 140px;
   height: 140px;
