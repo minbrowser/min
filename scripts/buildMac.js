@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 const { execSync } = require('child_process')
-const archiver = require('archiver')
+const { ZipArchive } = require('archiver')
 const builder = require('electron-builder')
 const Arch = builder.Arch
 
@@ -32,7 +32,7 @@ require('./createPackage.js')('mac', { arch: toArch(platform) }).then(function (
   /* create zip file */
 
   var output = fs.createWriteStream('dist/app/min-v' + version + '-mac-' + platform + '.zip')
-  var archive = archiver('zip', {
+  var archive = new ZipArchive({
     zlib: { level: 9 }
   })
 

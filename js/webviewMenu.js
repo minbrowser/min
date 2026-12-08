@@ -7,6 +7,7 @@ const userscripts = require('userscripts.js')
 const settings = require('util/settings/settings.js')
 const pageTranslations = require('pageTranslations.js')
 const PasswordManagers = require('passwordManager/passwordManager.js')
+const cleanExceptions = require('util/cleanExceptions.js')
 
 const remoteMenu = require('remoteMenuRenderer.js')
 
@@ -18,6 +19,35 @@ const webviewMenu = {
     var menuSections = []
 
     const openInBackground = !settings.get('openTabsInForeground')
+
+    if (/^https?:\/\//i.test(currentTab.url)) {
+      const siteActions = [
+        {
+          label: l('addToCleanExceptions'),
+          click: function () {
+            const pageUrl = new URL(currentTab.url)
+            const domain = cleanExceptions.getBaseDomain(pageUrl.hostname)
+            if (cleanExceptions.isPublicSuffix(domain)) {
+              alert(l('cleanExceptionUnavailable'))
+              return
+            }
+            ipc.invoke('addCleanDataException', domain).then(function (added) {
+              alert(l(added ? 'cleanExceptionAdded' : 'cleanExceptionAlreadyExists').replace('%s', domain))
+            }).catch(function (error) {
+              console.error('failed to add clean data exception', error)
+              alert(l('cleanExceptionAddFailed').replace('%s', error.message))
+            })
+          }
+        }
+      ]
+      siteActions.push({
+        label: l('openInSidePanel'),
+        click: function () {
+          webviews.openSidePanel(currentTab.id)
+        }
+      })
+      menuSections.push(siteActions)
+    }
 
     /* Picture in Picture */
 
@@ -106,6 +136,23 @@ const webviewMenu = {
       })
 
       menuSections.push(linkActions)
+    }
+
+    if (/^https?:\/\//i.test(currentTab.url) && (currentTab.isFileView || /\.js(?:[?#]|$)/i.test(currentTab.url))) {
+      menuSections.push([
+        {
+          label: l('installUserscript'),
+          click: function () {
+            webviews.callAsync(tabs.getSelected(), 'executeJavaScript', ['document.body ? document.body.innerText : ""'], function (err, content) {
+              if (err) {
+                alert(l('userscriptInstallReadFailed'))
+                return
+              }
+              userscripts.installScript(content, currentTab.url, null, null, true)
+            })
+          }
+        }
+      ])
     }
 
     /* images */
@@ -286,28 +333,21 @@ const webviewMenu = {
 
     /* Userscripts */
 
-    var contextMenuScripts = userscripts.getMatchingScripts(tabs.get(tabs.getSelected()).url).filter(function (script) {
-      if (script.options['run-at'] && script.options['run-at'].includes('context-menu')) {
-        return true
-      }
-    })
-
+    var contextMenuScripts = userscripts.getMatchingScripts(currentTab.url)
     if (contextMenuScripts.length > 0) {
-      var scriptActions = [
-        {
-          label: l('runUserscript'),
-          enabled: false
-        }
-      ]
-      contextMenuScripts.forEach(function (script) {
-        scriptActions.push({
+      menuSections.push(contextMenuScripts.map(function (script) {
+        return {
           label: script.name,
-          click: function () {
-            userscripts.runScript(tabs.getSelected(), script)
-          }
-        })
-      })
-      menuSections.push(scriptActions)
+          submenu: [
+            {
+              label: l('deleteUserscript'),
+              click: function () {
+                userscripts.deleteScript(script)
+              }
+            }
+          ]
+        }
+      }))
     }
 
     var translateMenu = {

@@ -87,7 +87,7 @@ function removeFromHistoryCache (url) {
 function loadHistoryInMemory () {
   historyInMemoryCache = []
 
-  db.places.orderBy('visitCount').reverse().each(function (item) {
+  return db.places.orderBy('visitCount').reverse().each(function (item) {
     addToHistoryCache(item)
   }).then(function () {
     // if we have enough matches during the search, we exit. In order for this to work, frequently visited sites have to come first in the cache.
@@ -100,6 +100,10 @@ function loadHistoryInMemory () {
 }
 
 loadHistoryInMemory()
+
+window.getBrowsingHistoryURLs = function () {
+  return db.places.toCollection().toArray().then(items => items.map(item => item.url))
+}
 
 function handleRequest (data, cb) {
   const action = data.action

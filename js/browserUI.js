@@ -125,6 +125,14 @@ function closeTab (tabId) {
     return
   }
 
+  if (tabId === tabs.getSelected() && webviews.paneIds.length === 2) {
+    const otherPaneId = webviews.paneIds[1 - webviews.activePane]
+    if (tabs.has(otherPaneId)) {
+      switchToTab(otherPaneId)
+      webviews.closeSplitView()
+    }
+  }
+
   if (tabId === tabs.getSelected()) {
     var currentIndex = tabs.getIndex(tabs.getSelected())
     var nextTab =
@@ -169,6 +177,7 @@ function setWindowTitle () {
 /* changes the currently-selected task and updates the UI */
 
 function switchToTask (id) {
+  webviews.resetPaneLayout()
   tasks.setSelected(id)
 
   tabBar.updateAll()
@@ -229,6 +238,41 @@ function switchToTab (id, options) {
     document.body.classList.remove('is-ntp')
   }
 }
+
+function openTabInSplitView (tabId) {
+  if (tabId === tabs.getSelected()) {
+    if (webviews.paneIds.length === 2) {
+      tabId = webviews.paneIds[1 - webviews.activePane]
+    } else {
+      const currentIndex = tabs.getIndex(tabId)
+      const otherTab = tabs.getAtIndex(currentIndex + 1) || tabs.getAtIndex(currentIndex - 1)
+      if (otherTab) {
+        tabId = otherTab.id
+      } else {
+        tabId = tabs.add({})
+        addTab(tabId, { openInBackground: true })
+      }
+    }
+  }
+
+  if (!webviews.openSplitView(tabId)) {
+    return
+  }
+  switchToTab(tabId)
+  if (!tabs.get(tabId).url) {
+    tabEditor.show(tabId)
+  }
+}
+
+function closeSplitView () {
+  webviews.closeSplitView()
+}
+
+ipc.on('view-focused', function (e, id) {
+  if (tabs.has(id) && tabs.getSelected() !== id) {
+    switchToTab(id, { focusWebview: false })
+  }
+})
 
 tasks.on('tab-updated', function (id, key) {
   if (key === 'url' && id === tabs.getSelected()) {
@@ -309,6 +353,8 @@ module.exports = {
   closeTab,
   switchToTask,
   switchToTab,
+  openTabInSplitView,
+  closeSplitView,
   moveTabLeft,
   moveTabRight
 }

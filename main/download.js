@@ -51,6 +51,14 @@ function downloadHandler (event, item, webContents) {
       status: state,
       size: { received: item.getTotalBytes(), total: item.getTotalBytes() }
     })
+
+    if (state === 'completed' && item.getSavePath() && /\.js$/i.test(item.getFilename())) {
+      sendIPCToWindow(sourceWindow, 'userscript-download-complete', {
+        path: item.getSavePath(),
+        name: item.getFilename(),
+        url: item.getURL()
+      })
+    }
   })
   return true
 }

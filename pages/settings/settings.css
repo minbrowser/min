@@ -147,6 +147,13 @@ html {
   max-width: 500px
 }
 
+#clear-data-exceptions {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  resize: vertical;
+}
+
 #customize-filters-link {
   display: block;
   margin-top: 0.66em;

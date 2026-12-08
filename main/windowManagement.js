@@ -11,7 +11,10 @@ const windows = {
     windows.openWindows.push({
       id: windows.nextId.toString(),
       win: window,
-      state: {}
+      state: {
+        selectedViews: [],
+        viewBounds: {}
+      }
     })
 
     window.on('focus', function () {

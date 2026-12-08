@@ -17,6 +17,10 @@ function createWebContentsView (preferences, contents) {
   return view
 }
 
+function isViewAttachedToWindow (view, win) {
+  return win.getContentView().children.includes(view)
+}
+
 function getDefaultViewWebPreferences () {
   return (
     {
@@ -81,6 +85,13 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
         args: args
       })
     })
+  })
+
+  view.webContents.on('focus', function () {
+    const eventTarget = getWindowFromViewContents(view.webContents)
+    if (eventTarget) {
+      getWindowWebContents(eventTarget).send('view-focused', id)
+    }
   })
 
   view.webContents.on('select-bluetooth-device', function (event, deviceList, callback) {
@@ -232,8 +243,20 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
         setTimeout(function () {
           view.webContents.stop()
           const currentWindow = getWindowFromViewContents(view.webContents)
+          const windowState = currentWindow && windows.getState(currentWindow)
+          const selectedViews = windowState?.selectedViews.slice()
+          const viewBounds = windowState && { ...windowState.viewBounds }
+          const userAgent = viewStateMap[id].userAgent
           destroyView(id)
-          const newView = createView(existingViewId, id, Object.assign({}, webPreferences, { javascript: shouldHaveJS }), boundsString, events)
+          if (windowState) {
+            windowState.selectedViews = selectedViews
+            windowState.viewBounds = viewBounds
+          }
+          const nextWebPreferences = Object.assign({}, webPreferences, { javascript: shouldHaveJS })
+          if (userAgent) {
+            nextWebPreferences.userAgent = userAgent
+          }
+          const newView = createView(existingViewId, id, nextWebPreferences, boundsString, events)
           loadURLInView(id, event.url, currentWindow)
 
           if (currentWindow) {
@@ -258,9 +281,15 @@ function destroyView (id) {
   }
 
   windows.getAll().forEach(function (window) {
-    if (windows.getState(window).selectedView === id) {
-      window.getContentView().removeChildView(viewMap[id])
-      windows.getState(window).selectedView = null
+    const state = windows.getState(window)
+    if (state.selectedViews && state.selectedViews.includes(id)) {
+      if (isViewAttachedToWindow(viewMap[id], window)) {
+        window.getContentView().removeChildView(viewMap[id])
+      }
+      state.selectedViews = state.selectedViews.filter(viewId => viewId !== id)
+    }
+    if (state.viewBounds) {
+      delete state.viewBounds[id]
     }
   })
   viewMap[id].webContents.destroy()
@@ -277,18 +306,43 @@ function destroyAllViews () {
 
 function setView (id, senderContents) {
   const win = windows.windowFromContents(senderContents).win
+  const state = windows.getState(win)
+  const views = (state.selectedViews || [id]).map(viewId => ({
+    id: viewId,
+    bounds: state.viewBounds?.[viewId] || viewMap[viewId]?.getBounds()
+  }))
+  setViews(views, id, senderContents)
+}
 
-  // changing views can cause flickering, so we only want to call it if the view is actually changing
-  // see https://github.com/minbrowser/min/issues/1966
-  if (windows.getState(win).selectedView !== viewMap[id]) {
-    //remove all prior views
-    win.getContentView().children.slice(1).forEach(child => win.getContentView().removeChildView(child))
-    if (viewStateMap[id].loadedInitialURL) {
-      win.getContentView().addChildView(viewMap[id])
-    } else {
-      win.getContentView().removeChildView(viewMap[id])
+function setViews (views, focusedId, senderContents, shouldFocus) {
+  const win = windows.windowFromContents(senderContents).win
+
+  const state = windows.getState(win)
+  const viewIds = views.map(view => view.id)
+  state.selectedViews = viewIds
+  state.viewBounds = Object.fromEntries(views.map(view => [view.id, view.bounds]))
+
+  win.getContentView().children.slice(1).forEach(function (child) {
+    const childId = Object.keys(viewMap).find(id => viewMap[id] === child)
+    if (childId && !viewIds.includes(childId)) {
+      win.getContentView().removeChildView(child)
     }
-    windows.getState(win).selectedView = id
+  })
+
+  views.forEach(function (view) {
+    const currentView = viewMap[view.id]
+    if (!currentView) {
+      return
+    }
+    currentView.setBounds(view.bounds)
+    if (viewStateMap[view.id].loadedInitialURL && !isViewAttachedToWindow(currentView, win)) {
+      win.getContentView().addChildView(currentView)
+    }
+  })
+
+  const browserWindow = BrowserWindow.fromWebContents(senderContents)
+  if (shouldFocus && focusedId && browserWindow?.isFocused()) {
+    focusView(focusedId)
   }
 }
 
@@ -312,10 +366,14 @@ function focusView (id) {
 
 function hideCurrentView (senderContents) {
   const win = windows.windowFromContents(senderContents).win
-  const currentId = windows.getState(win).selectedView
-  if (currentId) {
-    win.getContentView().removeChildView(viewMap[currentId])
-    windows.getState(win).selectedView = null
+  const state = windows.getState(win)
+  if (state.selectedViews && state.selectedViews.length > 0) {
+    state.selectedViews.forEach(function (id) {
+      if (viewMap[id] && isViewAttachedToWindow(viewMap[id], win)) {
+        win.getContentView().removeChildView(viewMap[id])
+      }
+    })
+    state.selectedViews = []
     if (win.isFocused()) {
       getWindowWebContents(win).focus()
     }
@@ -336,7 +394,7 @@ function getTabIDFromWebContents (contents) {
 
 function getWindowFromViewContents (webContents) {
   const viewId = Object.keys(viewMap).find(id => viewMap[id].webContents === webContents)
-  return windows.getAll().find(win => windows.getState(win).selectedView === viewId)
+  return windows.getAll().find(win => windows.getState(win).selectedViews?.includes(viewId))
 }
 
 ipc.on('createView', function (e, args) {
@@ -352,14 +410,11 @@ ipc.on('destroyAllViews', function () {
 })
 
 ipc.on('setView', function (e, args) {
-  setView(args.id, e.sender)
-  setBounds(args.id, args.bounds)
-  if (args.focus && BrowserWindow.fromWebContents(e.sender) && BrowserWindow.fromWebContents(e.sender).isFocused()) {
-    const couldFocus = focusView(args.id)
-    if (!couldFocus) {
-      e.sender.focus()
-    }
-  }
+  setViews([{ id: args.id, bounds: args.bounds }], args.id, e.sender, args.focus)
+})
+
+ipc.on('setViews', function (e, args) {
+  setViews(args.views, args.focusedId, e.sender, args.focus)
 })
 
 ipc.on('setBounds', function (e, args) {
@@ -382,8 +437,11 @@ function loadURLInView (id, url, win) {
       viewMap[id].setBackgroundColor('#fff')
     })
     // If the view has no URL, it won't be attached yet
-    if (win && id === windows.getState(win).selectedView) {
+    if (win && windows.getState(win).selectedViews?.includes(id) && !isViewAttachedToWindow(viewMap[id], win)) {
       win.getContentView().addChildView(viewMap[id])
+      if (windows.getState(win).viewBounds?.[id]) {
+        viewMap[id].setBounds(windows.getState(win).viewBounds[id])
+      }
     }
   }
   viewMap[id].webContents.loadURL(url)
@@ -393,6 +451,21 @@ function loadURLInView (id, url, win) {
 ipc.on('loadURLInView', function (e, args) {
   const win = windows.windowFromContents(e.sender)?.win
   loadURLInView(args.id, args.url, win)
+})
+
+ipc.on('setSidePanelUserAgent', function (e, args) {
+  const view = viewMap[args.id]
+  const ownerWindow = windows.windowFromContents(e.sender)?.win
+  if (!view || !ownerWindow || !isViewAttachedToWindow(view, ownerWindow)) {
+    return
+  }
+
+  const chromiumVersion = process.versions.chrome.split('.')[0]
+  const mobileUserAgent = `Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion}.0.0.0 Mobile Safari/537.36`
+  const userAgent = args.mobile ? mobileUserAgent : app.userAgentFallback
+  viewStateMap[args.id].userAgent = userAgent
+  view.webContents.setUserAgent(userAgent)
+  view.webContents.reload()
 })
 
 ipc.on('callViewMethod', function (e, data) {

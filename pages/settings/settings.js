@@ -103,6 +103,43 @@ trackingLevelOptions.forEach(function (item, idx) {
   })
 })
 
+/* clear site data on exit */
+
+var clearSiteDataOnExitCheckbox = document.getElementById('checkbox-clear-site-data-on-exit')
+var manageCleanDataExceptionsLink = document.getElementById('manage-clean-data-exceptions')
+
+settings.get('clearSiteDataOnExit', function (value) {
+  if (value !== undefined) {
+    clearSiteDataOnExitCheckbox.checked = value === true
+    return
+  }
+
+  settings.get('clearDataOnExit', function (legacyOptions = {}) {
+    const shouldMigrateEnabledState = legacyOptions.enabled === true &&
+      ['cache', 'cookies', 'webStorage'].some(key => legacyOptions[key] === true)
+    clearSiteDataOnExitCheckbox.checked = shouldMigrateEnabledState
+    if (shouldMigrateEnabledState) {
+      settings.set('clearSiteDataOnExit', true)
+    }
+  })
+})
+
+clearSiteDataOnExitCheckbox.addEventListener('change', function () {
+  settings.set('clearSiteDataOnExit', this.checked)
+})
+
+manageCleanDataExceptionsLink.addEventListener('click', function (event) {
+  event.preventDefault()
+  ipc.invoke('openCleanDataExceptionsFile').then(function (error) {
+    if (error) {
+      alert(l('cleanExceptionsFileOpenFailed').replace('%s', error))
+    }
+  }).catch(function (error) {
+    console.error('failed to open clean data exceptions file', error)
+    alert(l('cleanExceptionsFileOpenFailed').replace('%s', error.message))
+  })
+})
+
 blockingExceptionsInput.addEventListener('input', function () {
   setExceptionInputSize()
 

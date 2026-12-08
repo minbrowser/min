@@ -45,7 +45,10 @@ You can find prebuilt binaries for Min [here](https://github.com/minbrowser/min/
 ## Getting Started
 
 * The [wiki](https://github.com/minbrowser/min/wiki) provides an overview of the the features available in Min, a list of available keyboard shortcuts, and answers to some [frequently asked questions](https://github.com/minbrowser/min/wiki/FAQ).
-* Min supports installing userscripts to extend its functionality. See the [userscript documentation](https://github.com/minbrowser/min/wiki/userscripts) for instructions on writing userscripts, as well as a collection of scripts written by the community.
+* Right-click a tab and choose **Open in split view** to view two tabs side by side; right-click a tab and choose **Close split view** to return to one pane.
+* Right-click a website and choose **Open in Side panel** to view it beside the current tab. Drag the divider to resize it; use the panel controls to change layout, move sides, collapse, or close it.
+* Min supports installing userscripts from Greasy Fork downloads or raw JavaScript pages, as well as by placing scripts in its userscripts folder. See the [userscript documentation](https://github.com/minbrowser/min/wiki/userscripts) for instructions on writing userscripts and a collection of scripts written by the community.
+* In **Preferences > Privacy**, enable **Clear site data on exit** to clear cookies, cache, and website storage. Manage base-domain exceptions in `cleanDataExceptions.json` via the settings link, or right-click a page and choose **Add to Clean exceptions**.
 * If you have questions about using Min, need help getting started with development, or want to talk about what we're working on, join our [Discord server](https://discord.gg/bRpqjJ4).
 
 ## Developing
