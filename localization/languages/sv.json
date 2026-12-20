@@ -17,7 +17,7 @@
     "searchWith": "Sök med %s", //%s will be replaced with the name of the current search engine
     "copyLink": "Kopiera länk",
     "copyEmailAddress": "Kopiera e-postadress",
-    "selectAll": "Välj alla",
+    "selectAll": "Markera allt",
     "undo": "Ångra",
     "redo": "Gör om",
     "cut": "Klipp ut",
@@ -26,126 +26,126 @@
     "pasteAndMatchStyle": "Klistra in och matcha stil",
     "goBack": "Gå tillbaka",
     "goForward": "Gå framåt",
-    "inspectElement": "Inspektera del",
-    "translatePage": null, // missing translation
+    "inspectElement": "Inspektera element",
+    "translatePage": "Översätt sida",
     /* searchbar */
-    "placesPluginOpenAgain": null, // missing translation
-    "placesPluginSwitchToTab": null, // missing translation
-    "placesPluginSwitchToTask": null, // missing translation
-    "pasteAndGo": "Klistra in och kör", //context menu item
+    "placesPluginOpenAgain": "Öppna igen",
+    "placesPluginSwitchToTab": "Byt till flik",
+    "placesPluginSwitchToTask": "Byt till \"%t\"", // %t is replaced with the name of a task
+    "pasteAndGo": "Klistra in och öppna", //context menu item
     "DDGAnswerSubtitle": "Svar", //this is a noun - it is used as a subtitle when displaying Instant Answers from DuckDuckGo in the searchbar
-    "suggestedSite": "Föreslagna sidor", //this is used to label suggested websites from the DuckDuckGo API,
-    "resultsFromDDG": "Resultat ifrån DuckDuckGo", //this is used as a label to indicate which results come from DuckDuckGo's API
+    "suggestedSite": "Föreslagen webbplats", //this is used to label suggested websites from the DuckDuckGo API,
+    "resultsFromDDG": "Resultat från DuckDuckGo", //this is used as a label to indicate which results come from DuckDuckGo's API
     "taskN": "Uppgift %n", //this is used as a way to identify which tab a task is in "task 1", "task 2", ...
     /* custom commands
         these are some of the items that show up when you press ! in the searchbar.
         Each one of these strings describes what the command will do when you run it. */
-    "showMoreBangs": "Visa mer",
+    "showMoreBangs": "Visa fler",
     "viewSettings": "Visa inställningar",
     "takeScreenshot": "Ta en skärmbild",
     "clearHistory": "Rensa all historik",
-    "enableBlocking": "Aktivera innehållsblockering för denna sida",
-    "disableBlocking": "Avaktivera innehållsblockering för denna sida",
+    "enableBlocking": "Aktivera innehållsblockering för den här webbplatsen",
+    "disableBlocking": "Inaktivera innehållsblockering för den här webbplatsen",
     "clearHistoryConfirmation": "Rensa all historik och surfdata?",
     "switchToTask": "Byt till uppgift",
     "createTask": "Skapa uppgift",
-    "closeTask": "Stäng en uppgift",
-    "moveToTask": "FLytta denna flik till en uppgift",
-    "nameTask": "Namnge denna uppgift",
+    "closeTask": "Stäng uppgift",
+    "moveToTask": "Flytta den här fliken till en uppgift",
+    "nameTask": "Namnge den här uppgiften",
     "addBookmark": "Lägg till bokmärke",
-    "searchBookmarks": "Sök bokmärken",
+    "searchBookmarks": "Sök i bokmärken",
     "bookmarksAddTag": "Lägg till etikett...",
     "bookmarksRenameTag": "Byt namn på etikett",
-    "bookmarksDeleteTag": "Radera etikett",
-    "deleteBookmarksWithTag": "Radera bokmärken med etikett",
+    "bookmarksDeleteTag": "Ta bort etikett",
+    "deleteBookmarksWithTag": "Ta bort bokmärken med etikett",
     "bookmarksSimilarItems": "Liknande objekt",
-    "searchHistory": "Sök historik",
-    "importBookmarks": "Importera bokmärken ifrån HTML-fil",
+    "searchHistory": "Sök i historiken",
+    "importBookmarks": "Importera bokmärken från HTML-fil",
     "exportBookmarks": "Exportera bokmärken",
-    "runUserscript": "Kör användarscript",
+    "runUserscript": "Kör användarskript",
     /* navbar */
     "openMenu": "Öppna meny", //application menu button on windows
-    "enterReaderView": "Gå in i läsläge",
-    "exitReaderView": "Lämna läsläge",
+    "enterReaderView": "Aktivera läsläge",
+    "exitReaderView": "Avsluta läsläge",
     "newTabLabel": "Ny flik", //this is a noun, used for tabs that don't have a page loaded in them yet
-    "connectionNotSecure": "Din anslutning till den här webbsidan är inte säker.",
-    "searchbarPlaceholder": "Sök eller skriv in adress",
+    "connectionNotSecure": "Din anslutning till den här webbplatsen är inte säker.",
+    "searchbarPlaceholder": "Sök eller ange adress",
     "privateTab": "Privat flik",
     "newTabAction": "Ny flik", //this is a verb, used to label a button that adds a tab to the tabstrip when clicked
     /* task overlay */
-    "viewTasks": "Se uppgifter",
+    "viewTasks": "Visa uppgifter",
     "newTask": "Ny uppgift", //"new" is a verb - it is used for a button at the bottom of the task overlay
     "defaultTaskName": "Uppgift %n", //this is the name used for newly-created tasks; %n is replaced with a number ("task 1", "task 2", etc)
     "taskDeleteWarning": {
-      "unsafeHTML": "Uppgift raderad. <a>Ångra?</a>"
+      "unsafeHTML": "Uppgift borttagen. <a>Ångra?</a>"
     },
-    "tasksSearchTabs": "Sök flikar",
+    "tasksSearchTabs": "Sök i flikar",
     "returnToTask": "Återgå till föregående uppgift",
     "taskDescriptionTwo": "%t och %t", //used to describe a task that has two tabs, %t is replaced with the tab titles
-    "taskDescriptionThree": "%t, %t, och %n mer", //used to describe a task that has three or more tabs
+    "taskDescriptionThree": "%t, %t och %n till", //used to describe a task that has three or more tabs
     /* find in page toolbar */
-    "searchInPage": "Sök på sida", //this is used as the placeholder text for the textbox in the find in page toolbar
-    "findMatchesSingular": "%i av %t träffar", //this and the next label are used to indicate which match is currently highlighted
+    "searchInPage": "Sök på sidan", //this is used as the placeholder text for the textbox in the find in page toolbar
+    "findMatchesSingular": "%i av %t träff", //this and the next label are used to indicate which match is currently highlighted
     "findMatchesPlural": "%i av %t träffar",
     /* Focus mode */
     "isFocusMode": "Du är i fokusläge.",
-    "closeDialog": "Okej.", //used as a label for the button that closes the dialog
-    "focusModeExplanation1": "I fokusläge kan du inte skapa nya flikar eller växla uppgifter.",
-    "focusModeExplanation2": "Du kan lämna fokusläge igenom att klicka ur \"fokusläge\" i visamenyn.",
+    "closeDialog": "OK", //used as a label for the button that closes the dialog
+    "focusModeExplanation1": "I fokusläge kan du inte skapa nya flikar eller byta uppgift.",
+    "focusModeExplanation2": "Du kan lämna fokusläge genom att avmarkera \"Fokusläge\" i menyn Visa.",
     /* relative dates */
     "timeRangeJustNow": "Nyss",
-    "timeRangeMinutes": "Ett par minuter sedan",
-    "timeRangeHour": "Under den senaste timmen",
-    "timeRangeToday": "Idag",
-    "timeRangeYesterday": "Igår",
+    "timeRangeMinutes": "För några minuter sedan",
+    "timeRangeHour": "Senaste timmen",
+    "timeRangeToday": "I dag",
+    "timeRangeYesterday": "I går",
     "timeRangeWeek": "Senaste veckan",
     "timeRangeMonth": "Senaste månaden",
     "timeRangeYear": "Senaste året",
     "timeRangeLongerAgo": "Längre sedan",
     /* pages/error/index.html */
     "crashErrorTitle": "Något gick fel.",
-    "crashErrorSubtitle": "Ett problem har uppkommit då den här sidan visades.",
+    "crashErrorSubtitle": "Ett problem uppstod när den här sidan skulle visas.",
     "errorPagePrimaryAction": "Försök igen",
-    "serverNotFoundTitle": "Server inte hittad",
-    "serverNotFoundSubtitle": "Min kunde inte hitta denna webbsida.",
+    "serverNotFoundTitle": "Servern hittades inte",
+    "serverNotFoundSubtitle": "Min kunde inte hitta den här webbplatsen.",
     "archiveSearchAction": "Sök på archive.org",
-    "sslErrorTitle": "Denna webbsida är inte tillgänglig",
-    "sslErrorMessage": "Min kunde inte ansluta säkert till denna webbsidan.",
-    "dnsErrorTitle": "Webbsida ej funnen",
-    "dnsErrorMessage": "Ett DNS-fel har uppkommit.",
+    "sslErrorTitle": "Den här webbplatsen är inte tillgänglig",
+    "sslErrorMessage": "Min kunde inte ansluta säkert till den här webbplatsen.",
+    "dnsErrorTitle": "Webbplatsen hittades inte",
+    "dnsErrorMessage": "Ett DNS-fel inträffade.",
     "offlineErrorTitle": "Du är offline",
     "offlineErrorMessage": "Återanslut till internet och försök igen.",
-    "genericConnectionFail": "Min kunde inte ansluta till webbsidan.",
-    "sslTimeErrorMessage": "Min kunde inte ansluta säkert till denna webbsida. Var vänlig och säkerställ att din dators klocka är korrekt inställd.",
+    "genericConnectionFail": "Min kunde inte ansluta till webbplatsen.",
+    "sslTimeErrorMessage": "Min kunde inte ansluta säkert till den här webbplatsen. Kontrollera att datorns klocka är rätt inställd.",
     "addressInvalidTitle": "Den här adressen är ogiltig.",
-    "genericError": "Ett fel har inträffat",
+    "genericError": "Ett fel inträffade",
     /* multiple instances alert */
-    "multipleInstancesErrorMessage": "Ett fel inträffade. Var vänlig stäng alla andra öppna instanser och starta om Min.",
+    "multipleInstancesErrorMessage": "Ett fel inträffade. Stäng alla andra öppna instanser och starta om Min.",
     /* pages/sessionRestoreError/index.html */
     "sessionRestoreErrorTitle": "Ett fel inträffade",
     "sessionRestoreErrorExplanation": "Dina sparade flikar kunde inte återställas korrekt.",
-    "sessionRestoreErrorBackupInfo": "Vi har sparat en säkerhetskopia av din data på denna plats: %l.", //%l will be replaced with a path to a file
+    "sessionRestoreErrorBackupInfo": "Vi har sparat en säkerhetskopia av dina data på den här platsen: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Om detta felmeddelande återkommer, var vänlig öppna ett nytt ärende <a href=\"https://github.com/minbrowser/min\" target=\"_blank\">här</a>."
+      "unsafeHTML": "Om felet fortsätter att inträffa kan du öppna ett nytt ärende <a href=\"https://github.com/minbrowser/min\" target=\"_blank\">här</a>."
     },
     /* pages/settings/index.html */
     "settingsPreferencesHeading": "Inställningar",
-    "settingsRestartRequired": "Du behöver starta om för att genomföra ändringarna.",
+    "settingsRestartRequired": "Du behöver starta om för att verkställa ändringarna.",
     "settingsPrivacyHeading": "Innehållsblockering",
     "settingsContentBlockingLevel0": "Tillåt alla annonser och spårare",
-    "settingsContentBlockingLevel1": "Blockera tredjepartsannonser och spårare",
+    "settingsContentBlockingLevel1": "Blockera annonser och spårare från tredje part",
     "settingsContentBlockingLevel2": "Blockera alla annonser och spårare",
-    "settingsContentBlockingExceptions": "Annonser kommer fortfarande vara tillåtna på dessa sidor:",
-    "settingsBlockScriptsToggle": "Blockera script",
+    "settingsContentBlockingExceptions": "Annonser tillåts fortfarande på dessa webbplatser:",
+    "settingsBlockScriptsToggle": "Blockera skript",
     "settingsBlockImagesToggle": "Blockera bilder",
     "settingsBlockedRequestCount": {
-      "unsafeHTML": "Hitills, har Min blockerat <strong></strong> annonser och spårare."
+      "unsafeHTML": "Hittills har Min blockerat <strong></strong> annonser och spårare."
     },
-    "settingsCustomBangs": null, // Missing translation
-    "settingsCustomBangsAdd": null, // Missing translation
-    "settingsCustomBangsPhrase": "Fras (Krävs)",
-    "settingsCustomBangsSnippet": "Beskrivning (Valfri)",
-    "settingsCustomBangsRedirect": "Vidarebefordra URL (Krävs)",
+    "settingsCustomBangs": "Anpassade kommandon",
+    "settingsCustomBangsAdd": "Lägg till nytt kommando",
+    "settingsCustomBangsPhrase": "Fras (obligatoriskt)",
+    "settingsCustomBangsSnippet": "Beskrivning (valfritt)",
+    "settingsCustomBangsRedirect": "Omdirigerings-URL (obligatoriskt)",
     "settingsCustomizeFiltersLink": "Anpassa filter",
     "settingsAppearanceHeading": "Utseende",
     "settingsEnableDarkMode": "Aktivera mörkt läge:",
@@ -155,23 +155,23 @@
     "settingsDarkModeSystem": "Följ systemtemat",
     "settingsSiteThemeToggle": "Aktivera sidtema",
     "settingsAdditionalFeaturesHeading": "Ytterligare funktioner",
-    "settingsUserscriptsToggle": "Aktivera användarscript",
-    "settingsShowDividerToggle": "Visa avgränsning mellan flikar",
+    "settingsUserscriptsToggle": "Aktivera användarskript",
+    "settingsShowDividerToggle": "Visa avgränsare mellan flikar",
     "settingsLanguageSelection": "Språk: ",
     "settingsSeparateTitlebarToggle": "Använd separat titelrad",
     "settingsAutoplayToggle": "Aktivera automatisk uppspelning",
     "settingsOpenTabsInForegroundToggle": "Öppna nya flikar i förgrunden",
     "settingsUserscriptsExplanation": {
-      "unsafeHTML": "Användarscript låter dig ändra beteendet hos webbsidor - <a href=\"https://github.com/minbrowser/min/wiki/userscripts\">lär dig mer</a>."
+      "unsafeHTML": "Med användarskript kan du ändra hur webbplatser beter sig – <a href=\"https://github.com/minbrowser/min/wiki/userscripts\">läs mer</a>."
     },
-    "settingsUserscriptShowDirectory": "Visa scriptkatalog",
+    "settingsUserscriptShowDirectory": "Visa skriptkatalog",
     "settingsUserAgentToggle": "Använd en anpassad användaragent",
-    "settingsUpdateNotificationsToggle": "Kolla automatiskt efter uppdateringar",
+    "settingsUpdateNotificationsToggle": "Sök automatiskt efter uppdateringar",
     "settingsUsageStatisticsToggle": {
-      "unsafeHTML": "Skicka användarstatistik (<a href=\"https://github.com/minbrowser/min/blob/master/docs/statistics.md\">Mer information</a>)"
+      "unsafeHTML": "Skicka användningsstatistik (<a href=\"https://github.com/minbrowser/min/blob/master/docs/statistics.md\">mer information</a>)"
     },
     "settingsStartupOptions": "När Min startar: ",
-    "settingsStartupCreateTask": "Återöppna föregående flikar",
+    "settingsStartupCreateTask": "Öppna föregående flikar igen",
     "settingsStartupNewTaskandBackground": "Flytta föregående flikar till en bakgrundsuppgift",
     "settingsStartupNewTaskOnly": "Öppna en ny tom uppgift",
     "settingsNewWindowOptions": "I nya fönster: ",
@@ -179,10 +179,10 @@
     "settingsNewWindowPickTask": "Visa uppgiftslista",
     "settingsSearchEngineHeading": "Sökmotor",
     "settingsDefaultSearchEngine": "Välj standardsökmotor:",
-    "settingsDDGExplanation": "Ställ in DuckDuckGo som standardsökmotor för att direkt se svar i sökraden.",
+    "settingsDDGExplanation": "Välj DuckDuckGo som standardsökmotor för att se direktsvar i sökfältet.",
     "customSearchEngineDescription": "Ersätt sökordet med %s",
-    "settingsKeyboardShortcutsHeading": "Tangentbordsgenvägar",
-    "settingsKeyboardShortcutsHelp": "Använd komma för att separera flera genvängar.",
+    "settingsKeyboardShortcutsHeading": "Kortkommandon",
+    "settingsKeyboardShortcutsHelp": "Använd kommatecken för att separera flera kortkommandon.",
     "settingsProxyHeading": "Proxy",
     "settingsNoProxy": "Ingen proxy",
     "settingsManualProxy": "Manuell konfiguration",
@@ -191,7 +191,7 @@
     "settingsProxyBypassRules": "Ingen proxy för:",
     "settingsProxyConfigurationURL": "Konfigurations-URL",
     /* app menu */
-    "appMenuFile": "Fil",
+    "appMenuFile": "Arkiv",
     "appMenuNewTab": "Ny flik",
     "appMenuDuplicateTab": "Duplicera flik",
     "appMenuNewPrivateTab": "Ny privat flik",
@@ -206,7 +206,7 @@
     "appMenuCopy": "Kopiera",
     "appMenuPaste": "Klistra in",
     "appMenuPasteAndMatchStyle": "Klistra in och matcha stil",
-    "appMenuSelectAll": "Välj alla",
+    "appMenuSelectAll": "Markera allt",
     "appMenuFind": "Sök",
     "appMenuView": "Visa",
     "appMenuZoomIn": "Zooma in",
@@ -217,18 +217,18 @@
     "appMenuBookmarks": "Bokmärken",
     "appMenuHistory": "Historik",
     "appMenuDeveloper": "Utvecklare",
-    "appMenuReloadBrowser": "Ladda om browser",
-    "appMenuInspectBrowser": "Granska browser",
-    "appMenuInspectPage": "Granska sida",
+    "appMenuReloadBrowser": "Ladda om webbläsaren",
+    "appMenuInspectBrowser": "Inspektera webbläsaren",
+    "appMenuInspectPage": "Inspektera sida",
     "appMenuWindow": "Fönster",
     "appMenuMinimize": "Minimera",
     "appMenuClose": "Stäng",
     "appMenuAlwaysOnTop": "Alltid överst",
     "appMenuHelp": "Hjälp",
-    "appMenuKeyboardShortcuts": "Tangentbordsgenvägar",
-    "appMenuReportBug": "Anmäl ett fel",
-    "appMenuTakeTour": "Ta en guidad visning",
-    "appMenuViewGithub": "Titta på GitHub",
+    "appMenuKeyboardShortcuts": "Kortkommandon",
+    "appMenuReportBug": "Rapportera ett fel",
+    "appMenuTakeTour": "Ta en rundtur",
+    "appMenuViewGithub": "Visa på GitHub",
     "appMenuAbout": "Om %n", //%n is replaced with app name
     "appMenuPreferences": "Inställningar",
     "appMenuServices": "Tjänster",
@@ -236,64 +236,69 @@
     "appMenuHideOthers": "Dölj övriga",
     "appMenuShowAll": "Visa alla",
     "appMenuQuit": "Avsluta %n",
-    "appMenuBringToFront": "Lägg alla längst fram",
+    "appMenuBringToFront": "Lägg alla överst",
     /* Tab menu */
     "tabMenuNewWindow": "Flytta flik till nytt fönster",
     "tabMenuReload": "Ladda om",
     /* PDF Viewer */
     "PDFInvertPage": "Invertera sidans färger",
     "PDFPageCounter": {
-      "unsafeHTML": "page <input type='text'/> of <span id='total'></span>"
+      "unsafeHTML": "sida <input type='text'/> av <span id='total'></span>"
     },
     /* Context Reader */
-    "buttonReaderSettings": "Läsarinställningar",
-    "buttonReaderLightTheme": "Ljus",
+    "buttonReaderSettings": "Inställningar för läsläge",
+    "buttonReaderLightTheme": "Ljust",
     "buttonReaderSepiaTheme": "Sepia",
-    "buttonReaderDarkTheme": "Mörk",
+    "buttonReaderDarkTheme": "Mörkt",
     "openReaderView": "Öppna alltid i läsläge",
-    "autoRedirectBannerReader": "Öppna alltid artiklar ifrån denna sida i läsläge?",
+    "autoRedirectBannerReader": "Öppna alltid artiklar från den här webbplatsen i läsläge?",
     "buttonReaderRedirectYes": "Ja",
     "buttonReaderRedirectNo": "Nej",
     "articleReaderView": "Originalartikel",
     /* Download manager */
     "downloadCancel": "Avbryt",
-    "downloadStateCompleted": "Färdig",
-    "downloadStateFailed": "Misslyckad",
+    "downloadStateCompleted": "Slutförd",
+    "downloadStateFailed": "Misslyckades",
     /* Update Notifications */
     "updateNotificationTitle": "En ny version av Min är tillgänglig",
     /* Autofill settings */
     "settingsPasswordAutoFillHeadline": "Automatisk ifyllning av lösenord",
-    "settingsSelectPasswordManager": "Välj en av de stödda lösenordshanterarna:",
+    "settingsSelectPasswordManager": "Välj en av de lösenordshanterare som stöds:",
     "keychainViewPasswords": "Visa sparade lösenord",
     /* Password manager setup */
-    "passwordManagerSetupHeading": "Avsluta inställningarna för %p för att använda automatisk ifyllning",
+    "passwordManagerSetupHeading": "Slutför konfigureringen av %p för att använda automatisk ifyllning",
     "passwordManagerSetupStep1": {
-      "unsafeHTML": "Först, <a id='password-manager-setup-link'></a> och packa upp den för ditt system."
+      "unsafeHTML": "Börja med att <a id='password-manager-setup-link'></a> och packa upp det för ditt system."
     },
     "passwordManagerInstallerSetup": {
-      "unsafeHTML": "Ladda hem <a id='password-manager-setup-link-installer'></a> och dra filen till boxen nedan:"
+      "unsafeHTML": "Ladda ner <a id='password-manager-setup-link-installer'></a> och dra filen till rutan nedan:"
     },
-    "passwordManagerSetupLink": "ladda ner %p CLI-verktyg",
-    "passwordManagerSetupLinkInstaller": "%p CLI-installationsfilen",
-    "passwordManagerSetupStep2": "Dra sedan verktyget till boxen nedan:",
+    "passwordManagerSetupLink": "ladda ner CLI-verktyget för %p",
+    "passwordManagerSetupLinkInstaller": "CLI-installationsprogrammet för %p",
+    "passwordManagerSetupStep2": "Dra sedan verktyget till rutan nedan:",
     "passwordManagerSetupDragBox": "Dra verktyget hit",
     "passwordManagerSetupInstalling": "Installerar...",
-    "passwordManagerBitwardenSignIn": "För att ansluta ditt Bitwardenkonto, gå till vault.bitwarden.com/#/settings/account, scrolla till botten, och välj \"View API Key\". Klistra sedan in värdena i fältet nedan.",
-    "passwordManagerSetupSignIn": "Logga in i din lösenordshanterar för att börja använda automatisk ifyllning. Dina uppgifter kommer inte att lagras någonstans inom Min.",
+    "passwordManagerBitwardenSignIn": "För att ansluta ditt Bitwarden-konto går du till vault.bitwarden.com/#/settings/account, rullar längst ner och väljer \"View API Key\". Klistra sedan in värdena i fälten nedan.",
+    "passwordManagerSetupSignIn": "Logga in i din lösenordshanterare för att börja använda automatisk ifyllning. Dina inloggningsuppgifter lagras inte någonstans i Min.",
     "disableAutofill": "Inaktivera automatisk ifyllning",
-    "passwordManagerSetupUnlockError": "Misslydades med att låsa upp lösenordsförvaringen: ",
-    "passwordManagerSetupRetry": "Försäkra dig om att du använder rätt fil och skriver in rätt lösenord. Du kan försöka igen igenon att dra verktyget hit på nytt.",
-    "passwordManagerUnlock": "Skriv in ditt %p huvudlösenord för att låsa upp lösenordsförvaringen:",
+    "passwordManagerSetupUnlockError": "Det gick inte att låsa upp lösenordsvalvet: ",
+    "passwordManagerSetupRetry": "Kontrollera att du använder rätt fil och anger rätt lösenord. Du kan försöka igen genom att dra verktyget hit på nytt.",
+    "passwordManagerUnlock": "Ange ditt huvudlösenord för %p för att låsa upp lösenordsvalvet:",
     /* Password save bar */
     "passwordCaptureSavePassword": "Spara lösenord för %s?",
     "passwordCaptureSave": "Spara",
     "passwordCaptureDontSave": "Spara inte",
     "passwordCaptureNeverSave": "Spara aldrig",
+    "generatePassword": "Generera lösenord",
     /* Password viewer */
     "savedPasswordsHeading": "Sparade lösenord",
     "savedPasswordsEmpty": "Inga sparade lösenord.",
-    "savedPasswordsNeverSavedLabel": "Aldrig sparad",
-    "deletePassword": "Radera lösenord för %s?",
+    "savedPasswordsNeverSavedLabel": "Sparas aldrig",
+    "deletePassword": "Ta bort lösenord för %s?",
+    "exportCredentials": "Exportera inloggningsuppgifter",
+    "importCredentials": "Importera inloggningsuppgifter",
+    "exportCredentialsConfirmation": "Dina exporterade inloggningsuppgifter sparas i en fil i klartext. När du är klar med filen bör du ta bort den. Vill du fortsätta?",
+    "importCredentialsConfirmation": "Om du importerar lösenord skrivs befintliga lösenord för samma webbplatser över. Vill du fortsätta?",
     /* Dialogs */
     "loginPromptTitle": "Logga in på %h", //%h is replaced with host, %r with realm (title of protected part of site)
     "dialogConfirmButton": "Bekräfta",
@@ -304,6 +309,6 @@
     "secretKey": "Hemlig nyckel",
     "openExternalApp": "Öppna i \\\"%s\\\"?", // %s is the name of an app
     "clickToCopy": "Klicka för att kopiera",
-    "copied": "Kopierad"
+    "copied": "Kopierat"
   }
 }
