@@ -62,6 +62,10 @@
     "searchHistory": "Search history",
     "importBookmarks": "Import bookmarks from HTML file",
     "exportBookmarks": "Export bookmarks",
+    "importHistory": "Import history from another browser",
+    "importHistoryFromFile": "Choose a history file",
+    "importHistoryFailed": "No history was imported. Either the file couldn't be read, or it doesn't contain any pages visited in the last 42 days.",
+    "exportHistory": "Export history to CSV file",
     "runUserscript": "Run userscript",
     /* navbar */
     "openMenu": "Open menu", //application menu button on windows

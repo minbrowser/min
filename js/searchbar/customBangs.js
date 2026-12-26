@@ -13,6 +13,7 @@ const places = require('places/places.js')
 const contentBlockingToggle = require('navbar/contentBlockingToggle.js')
 const taskOverlay = require('taskOverlay/taskOverlay.js')
 const bookmarkConverter = require('bookmarkConverter.js')
+const historyConverter = require('historyConverter.js')
 const searchbarPlugins = require('searchbar/searchbarPlugins.js')
 const tabEditor = require('navbar/tabEditor.js')
 const formatRelativeDate = require('util/relativeDate.js')
@@ -92,6 +93,30 @@ function searchAndSortTasks (text) {
   }
 
   return taskResults
+}
+
+async function importHistory (filePath) {
+  const count = await historyConverter.import(filePath).catch(function (e) {
+    console.warn('error importing history', e)
+    return 0
+  })
+
+  if (count > 0) {
+    // show the imported pages
+    tabEditor.show(tabs.getSelected(), '!history ')
+  } else {
+    alert(l('importHistoryFailed'))
+  }
+}
+
+async function chooseHistoryFile () {
+  const filePath = await ipc.invoke('showOpenDialog', {
+    properties: ['openFile', 'showHiddenFiles'] // most browsers store their history inside a hidden folder
+  })
+
+  if (filePath[0]) {
+    importHistory(filePath[0])
+  }
 }
 
 function initialize () {
@@ -357,6 +382,54 @@ function initialize () {
       // save the result
       const savePath = await ipc.invoke('showSaveDialog', { defaultPath: 'bookmarks.html' })
       require('fs').writeFileSync(savePath, data)
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!importhistory',
+    snippet: l('importHistory'),
+    icon: 'carbon:upload',
+    isAction: false,
+    showSuggestions: async function (text, input, event) {
+      const databases = await historyConverter.findDatabases()
+
+      searchbarPlugins.reset('bangs')
+
+      databases.forEach(function (database) {
+        searchbarPlugins.addResult('bangs', {
+          title: database.name,
+          secondaryText: database.profile,
+          icon: 'carbon:recently-viewed',
+          click: function () {
+            tabEditor.hide()
+            importHistory(database.path)
+          }
+        })
+      })
+
+      searchbarPlugins.addResult('bangs', {
+        title: l('importHistoryFromFile'),
+        icon: 'carbon:upload',
+        click: function () {
+          tabEditor.hide()
+          chooseHistoryFile()
+        }
+      })
+    },
+    fn: chooseHistoryFile
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!exporthistory',
+    snippet: l('exportHistory'),
+    icon: 'carbon:download',
+    isAction: true,
+    fn: async function () {
+      const data = await historyConverter.exportAll()
+      const savePath = await ipc.invoke('showSaveDialog', { defaultPath: 'history.csv' })
+      if (savePath) {
+        fs.writeFileSync(savePath, data)
+      }
     }
   })
 

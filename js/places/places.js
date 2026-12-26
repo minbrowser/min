@@ -140,6 +140,14 @@ const places = {
       }
     })
   },
+  importItems: function (items) {
+    return places.invokeWithPromise({
+      action: 'importPlaces',
+      pageData: {
+        places: items
+      }
+    })
+  },
   toggleTag: function (url, tag) {
     return places.getItem(url)
       .then(function (item) {

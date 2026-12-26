@@ -84,17 +84,20 @@ function removeFromHistoryCache (url) {
   }
 }
 
+function sortHistoryCache () {
+  // if we have enough matches during the search, we exit. In order for this to work, frequently visited sites have to come first in the cache.
+  historyInMemoryCache.sort(function (a, b) {
+    return calculateHistoryScore(b) - calculateHistoryScore(a)
+  })
+}
+
 function loadHistoryInMemory () {
   historyInMemoryCache = []
 
   db.places.orderBy('visitCount').reverse().each(function (item) {
     addToHistoryCache(item)
   }).then(function () {
-    // if we have enough matches during the search, we exit. In order for this to work, frequently visited sites have to come first in the cache.
-    historyInMemoryCache.sort(function (a, b) {
-      return calculateHistoryScore(b) - calculateHistoryScore(a)
-    })
-
+    sortHistoryCache()
     doneLoadingHistoryCache = true
   })
 }
@@ -187,6 +190,60 @@ function handleRequest (data, cb) {
         console.warn('failed to update history.')
         console.warn('page url was: ' + pageData.url)
         console.error(err)
+      })
+    })
+  }
+
+  if (action === 'importPlaces') {
+    const newItems = []
+    const updatedItems = []
+
+    db.transaction('rw', db.places, async function () {
+      // older pages would be removed by cleanupHistoryDatabase
+      const places = pageData.places.filter(place => place.lastVisit >= Date.now() - maxItemAge)
+
+      const items = {}
+      await db.places.where('url').anyOf(places.map(place => place.url)).each(function (item) {
+        items[item.url] = item
+        updatedItems.push(item)
+      })
+
+      for (const place of places) {
+        const item = items[place.url]
+        if (item) {
+          // use the larger value, so that importing the same history twice doesn't change anything
+          item.visitCount = Math.max(item.visitCount, place.visitCount)
+          item.lastVisit = Math.max(item.lastVisit, place.lastVisit)
+        } else {
+          items[place.url] = {
+            ...place,
+            color: null,
+            pageHTML: '',
+            extractedText: '',
+            searchIndex: [],
+            isBookmarked: false,
+            tags: [],
+            metadata: {}
+          }
+          newItems.push(items[place.url])
+        }
+      }
+
+      await Promise.all(newItems.concat(updatedItems).map(item => db.places.put(item)))
+    }).then(function () {
+      newItems.forEach(addToHistoryCache)
+      updatedItems.forEach(addOrUpdateHistoryCache)
+      sortHistoryCache()
+
+      cb({
+        result: newItems.length + updatedItems.length,
+        callbackId: callbackId
+      })
+    }).catch(function (err) {
+      console.error('failed to import history.', err)
+      cb({
+        result: 0,
+        callbackId: callbackId
       })
     })
   }
